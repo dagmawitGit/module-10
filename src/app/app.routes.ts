@@ -11,4 +11,12 @@ export const routes: Routes = [
     path: "courses/:id",
     component: CourseDetailComponent,
   },
+  
+  {
+    path: 'enroll',
+    loadComponent: () =>
+      import('./features/enrollment-form/enrollment-form')
+        .then(m => m.EnrollmentFormComponent)
+  }
+
 ];

@@ -11,19 +11,25 @@
 
   <h2>Course Catalog</h2>
 
-  @if (availableCourses().length === 0) {
+  @if (coursesResource.isLoading()) {
+    <div class="loading-state">
+      <p>Loading courses...</p>
+    </div>
+  } @else if (coursesResource.error()) {
+    <div class="error-state">
+      <p>Unable to load courses. Please try again later.</p>
+    </div>
+  } @else if ((coursesResource.value()?.items?.length ?? 0) === 0) {
     <div class="empty-state">
       <p>No courses are available this term. Check back during registration.</p>
     </div>
   } @else {
     <div class="grid">
-      @for (course of availableCourses(); track course.id) {
+      @for (course of coursesResource.value()?.items ?? []; track course.id) {
         <tms-course-card
           [course]="course"
           (enrollClicked)="handleEnroll($event)"
         />
-      } @empty {
-        <p>No results match your search.</p>
       }
     </div>
   }

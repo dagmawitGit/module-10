@@ -1,4 +1,64 @@
+<h2>Enrollments</h2>
+<p>
+  Pending Enrollments: {{ pendingCount() }}
+</p>
+<h3>All Enrollments</h3>
+
+@if (enrollments().length === 0) {
+  <p>No enrollments found.</p>
+}
+
+@for (enrollment of enrollments(); track enrollment.id) {
+  <div>
+    <p><strong>ID:</strong> {{ enrollment.id }}</p>
+
+    <p>
+      <strong>Student ID:</strong>
+      {{ enrollment.studentId }}
+    </p>
+
+    <p>
+      <strong>Student Name:</strong>
+      {{ enrollment.studentName }}
+    </p>
+
+    <p>
+      <strong>Course ID:</strong>
+      {{ enrollment.courseId }}
+    </p>
+
+    <p>
+      <strong>Course:</strong>
+      {{ enrollment.courseName }}
+    </p>
+
+    <p>
+      <strong>Status:</strong>
+      {{ enrollment.status }}
+    </p>
+
+    <p>
+      <strong>Enrolled At:</strong>
+      {{ enrollment.enrolledAt }}
+    </p>
+
+    @if (enrollment.status === 'Pending') {
+      <button
+        type="button"
+        (click)="approveEnrollment(enrollment.id)"
+      >
+        Approve
+      </button>
+    }
+  </div>
+
+  <hr>
+}
+
+<h2>Enrollment Information</h2>
+
 <h2>Course Enrollment</h2>
+
 @if (errorMessage()) {
   <div class="error">
     {{ errorMessage() }}
@@ -6,37 +66,40 @@
 }
 
 @if (submitted()) {
+
   <div class="success">
-    Enrollment submitted. Check the console for the payload.
+    Enrollment submitted successfully.
   </div>
+
 } @else {
 
   <form [formGroup]="form" (ngSubmit)="submit()">
 
     <label for="studentId">Student ID</label>
 
-<input
-  id="studentId"
-  type="number"
-  formControlName="studentId"
-  placeholder="e.g. 1"
-/>
+    <input
+      id="studentId"
+      type="number"
+      formControlName="studentId"
+      placeholder="e.g. 1"
+    />
 
-@if (
-  form.controls.studentId.touched &&
-  form.controls.studentId.invalid
-) {
-  <span class="error">
-    Enter a valid Student ID (e.g. 1, 2, 3, or 4)
-  </span>
-}
+    @if (
+      form.controls.studentId.touched &&
+      form.controls.studentId.invalid
+    ) {
+      <span class="error">
+        Enter a valid Student ID
+      </span>
+    }
+
 
     <label for="courseId">Course ID</label>
 
     <input
       id="courseId"
       formControlName="courseId"
-      placeholder="e.g. 1 (TMS course primary key)"
+      placeholder="e.g. 1"
     />
 
     @if (
@@ -95,19 +158,22 @@
       Add Backup Course
     </button>
 
+
     <hr />
 
     <button
-  type="submit"
-  [disabled]="form.invalid"
->
-  Confirm Enrollment
-</button>
+      type="submit"
+      [disabled]="form.invalid"
+    >
+      Confirm Enrollment
+    </button>
 
-<p>Form valid: {{ form.valid }}</p>
-<p>Student valid: {{ form.controls.studentId.valid }}</p>
-<p>Course valid: {{ form.controls.courseId.valid }}</p>
-<p>Term valid: {{ form.controls.term.valid }}</p>
-<p>Backups valid: {{ backups.valid }}</p>
+
+    <p>Form valid: {{ form.valid }}</p>
+    <p>Student valid: {{ form.controls.studentId.valid }}</p>
+    <p>Course valid: {{ form.controls.courseId.valid }}</p>
+    <p>Term valid: {{ form.controls.term.valid }}</p>
+    <p>Backups valid: {{ backups.valid }}</p>
+
   </form>
 }

@@ -10,6 +10,7 @@ import {
 
 import {
   setAllEntities,
+  updateEntity,
   withEntities
 } from '@ngrx/signals/entities';
 
@@ -29,21 +30,38 @@ import { EnrollmentService } from '../services/enrollment';
 
 export const EnrollmentStore = signalStore(
 
+  // -------------------------
+  // STATE
+  // -------------------------
+
   withState({
     isLoading: false,
     error: null as string | null
   }),
 
+  // -------------------------
+  // ENTITIES
+  // -------------------------
+
   withEntities<Enrollment>(),
-  
-  withComputed((store) => ({ 
-    pendingCount: computed(
-      () =>
-        store.entities().filter(
-          enrollment => enrollment.status === 'Pending'
-        ).length
+
+  // -------------------------
+  // COMPUTED VALUES
+  // -------------------------
+
+  withComputed((store) => ({
+
+    pendingCount: computed(() =>
+      store.entities().filter(
+        enrollment => enrollment.status === 'Pending'
+      ).length
     )
+
   })),
+
+  // -------------------------
+  // METHODS
+  // -------------------------
 
   withMethods((store) => {
 
@@ -51,14 +69,21 @@ export const EnrollmentStore = signalStore(
 
     return {
 
+      // =========================
+      // LOAD ALL ENROLLMENTS
+      // =========================
+
       loadEnrollments: rxMethod<void>(
+
         pipe(
 
           tap(() => {
+
             patchState(store, {
               isLoading: true,
               error: null
             });
+
           }),
 
           concatMap(() =>
@@ -80,6 +105,7 @@ export const EnrollmentStore = signalStore(
             patchState(store, {
               isLoading: false
             });
+
           }),
 
           catchError((error) => {
@@ -95,10 +121,77 @@ export const EnrollmentStore = signalStore(
             });
 
             return EMPTY;
+
           })
+
         )
+
+      ),
+
+      // =========================
+      // APPROVE ENROLLMENT
+      // =========================
+
+      approveEnrollment: rxMethod<number>(
+
+        pipe(
+
+          tap(() => {
+
+            patchState(store, {
+              isLoading: true,
+              error: null
+            });
+
+          }),
+
+          concatMap((id) =>
+            enrollmentService.approve(id)
+          ),
+
+          tap((updatedEnrollment) => {
+
+            console.log(
+              'Approved enrollment received:',
+              updatedEnrollment
+            );
+
+            patchState(
+              store,
+              updateEntity({
+                id: updatedEnrollment.id,
+                changes: updatedEnrollment
+              })
+            );
+
+            patchState(store, {
+              isLoading: false
+            });
+
+          }),
+
+          catchError((error) => {
+
+            console.error(
+              'Failed to approve enrollment:',
+              error
+            );
+
+            patchState(store, {
+              isLoading: false,
+              error: 'Failed to approve enrollment'
+            });
+
+            return EMPTY;
+
+          })
+
+        )
+
       )
 
     };
+
   })
+
 );

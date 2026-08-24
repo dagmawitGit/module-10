@@ -14,7 +14,7 @@ import { EnrollmentStore } from '../../store/enrollment.store';
   selector: 'app-enrollment-form',
   standalone: true,
   imports: [ReactiveFormsModule],
-  providers: [EnrollmentStore],
+  
   templateUrl: './enrollment-form.html',
 })
 export class EnrollmentFormComponent implements OnInit {
@@ -231,22 +231,10 @@ error: (error) => {
     }
 
   }
-  approveEnrollment(id: number ) {
-  this.enrollmentService.approve(id).subscribe({
-      next: () => {
-      console.log('Enrollment approved:', id);
+  approveEnrollment(id: number) {
+  console.log('Approving enrollment:', id);
 
-      this.store.loadEnrollments();
-    },
-
-    error: (error) => {
-      console.error('Approval failed:', error);
-
-      this.errorMessage.set(
-        'Failed to approve enrollment. Please try again.'
-      );
-    }
-  });
+  this.store.approveEnrollment(id);
 }
 
 }

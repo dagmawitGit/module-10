@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using TmsApi.Infrastructure.Persistence;
 using TmsApi.Application.DTOs;
@@ -127,5 +128,35 @@ public class CourseService(
             Page = request.Page,
             PageSize = request.PageSize
         };
+    }
+
+    public async Task<bool> DeleteAsync(
+        int id,
+        CancellationToken ct)
+    {
+        var course = await context.Courses
+            .Include(c => c.Enrollments)
+            .FirstOrDefaultAsync(c => c.Id == id, ct);
+
+        if (course == null)
+        {
+            return false;
+        }
+
+        if (course.Enrollments.Any())
+        {
+            return false;
+        }
+
+        context.Courses.Remove(course);
+
+        await context.SaveChangesAsync(ct);
+
+        logger.LogInformation(
+            "Deleted course {CourseId} ({Code})",
+            course.Id,
+            course.Code);
+
+        return true;
     }
 }

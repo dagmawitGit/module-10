@@ -23,4 +23,7 @@ public interface ICourseService
     Task<bool> CodeExistsAsync(
         string code,
         CancellationToken ct);
+        Task<bool> DeleteAsync(
+    int id,
+    CancellationToken ct);
 }

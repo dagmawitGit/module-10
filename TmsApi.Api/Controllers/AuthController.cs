@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using TmsApi.Api.DTOs;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TmsApi.Api.Controllers;
-
+[AllowAnonymous]
 [ApiController]
-[Route("api/auth")]public class AuthController : ControllerBase
+[Route("api/auth")]
+public class AuthController : ControllerBase
 {
     [HttpPost("login")]
     public IActionResult Login(

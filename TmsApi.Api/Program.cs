@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using TmsApi.Middleware;
 using MediatR;
 using FluentValidation;
+using TmsApi.Api.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -43,6 +44,7 @@ builder.Services
     .AddScheme<AuthenticationSchemeOptions, TrainingAuthHandler>("Training", null);
 
 builder.Services.AddAuthorization();
+builder.Services.AddSignalR();
 
 builder.Services.AddDbContext<TmsDbContext> (options=>
 options.UseNpgsql(builder.Configuration.GetConnectionString("TmsDatabase"))
@@ -166,6 +168,8 @@ app.Use(async (context, next) =>
 });
 
 app.MapControllers();
+app.MapHub<TmsHub>("/hubs/tms")
+    .RequireCors("TmsClient");
 
 app.MapGet("/api/assessments/results", () =>
     Results.Ok(new

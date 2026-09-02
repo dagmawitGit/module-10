@@ -15,23 +15,23 @@ public class TrainingAuthHandler : AuthenticationHandler<AuthenticationSchemeOpt
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        // Check for a fake training header
-        if (!Request.Headers.ContainsKey("X-Training-User"))
+        if (!Request.Cookies.ContainsKey("tms_auth"))
         {
             return Task.FromResult(
-                AuthenticateResult.Fail("Missing training user header."));
+                AuthenticateResult.Fail("Missing authentication cookie."));
         }
 
-        // Create a fake logged-in user
         var claims = new[]
         {
-            new Claim(ClaimTypes.Name, Request.Headers["X-Training-User"]!)
+            new Claim(ClaimTypes.Name, "admin"),
+            new Claim(ClaimTypes.Role, "Admin")
         };
 
         var identity = new ClaimsIdentity(claims, Scheme.Name);
         var principal = new ClaimsPrincipal(identity);
         var ticket = new AuthenticationTicket(principal, Scheme.Name);
 
-        return Task.FromResult(AuthenticateResult.Success(ticket));
+        return Task.FromResult(
+            AuthenticateResult.Success(ticket));
     }
 }

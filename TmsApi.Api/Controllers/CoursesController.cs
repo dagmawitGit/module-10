@@ -117,4 +117,39 @@ return Ok(detailDto);
             new { id = result.Id },
             result);
     }
+
+    [HttpDelete("{id:int}")]
+[ProducesResponseType(StatusCodes.Status204NoContent)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+public async Task<IActionResult> DeleteCourse(
+    int id,
+    CancellationToken ct)
+{
+    var course = await courseService.GetByIdAsync(id, ct);
+
+    if (course == null)
+    {
+        return NotFound(new ProblemDetails
+        {
+            Title = "Course not found",
+            Detail = $"Course with ID {id} was not found.",
+            Status = StatusCodes.Status404NotFound
+        });
+    }
+
+    if (course.EnrollmentCount > 0)
+    {
+        return Conflict(new ProblemDetails
+        {
+            Title = "Course cannot be deleted",
+            Detail = "This course has active student enrollments.",
+            Status = StatusCodes.Status409Conflict
+        });
+    }
+
+    await courseService.DeleteAsync(id, ct);
+
+    return NoContent();
+}
 }

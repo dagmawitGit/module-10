@@ -1,6 +1,9 @@
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+
 import { Enrollment } from '../models/enrollment.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -9,23 +12,60 @@ export class EnrollmentService {
 
   private http = inject(HttpClient);
 
-  createEnrollment(courseId: number, payload: unknown) {
+  private readonly base = environment.apiUrl;
+
+
+  // -------------------------
+  // CREATE ENROLLMENT
+  // -------------------------
+  //
+  // Backend:
+  // POST /api/v2/enrollments
+  //
+  // Body:
+  // {
+  //   studentId: 1,
+  //   courseCode: "CSE-201"
+  // }
+  //
+
+  createEnrollment(payload: {
+    studentId: number;
+    courseCode: string;
+  }) {
+
     return this.http.post(
-      `http://localhost:5168/api/courses/${courseId}/enrollments`,
+      `${this.base}/v2/enrollments`,
       payload
     );
+
   }
+
+
+  // -------------------------
+  // GET ALL ENROLLMENTS
+  // -------------------------
 
   getAll() {
+
     return this.http.get<Enrollment[]>(
-      'http://localhost:5168/api/enrollments'
+      `${this.base}/enrollments`
     );
+
   }
 
- approve(id: number) {
-  return this.http.post<Enrollment>(
-    `http://localhost:5168/api/enrollments/${id}/approve`,
-    {}
-  );
-}
+
+  // -------------------------
+  // APPROVE ENROLLMENT
+  // -------------------------
+
+  approve(id: number) {
+
+    return this.http.post<Enrollment>(
+      `${this.base}/enrollments/${id}/approve`,
+      {}
+    );
+
+  }
+
 }

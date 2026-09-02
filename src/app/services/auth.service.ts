@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-
+import { environment } from '../../environments/environment';
 export interface TmsUser {
   displayName: string;
   role: string;
@@ -27,11 +27,11 @@ export class AuthService {
 
   async login(credentials: LoginRequest) {
     await firstValueFrom(
-      this.http.post<void>('/api/auth/login', credentials)
+      this.http.post<void>(`${environment.apiUrl}/auth/login`, credentials)
     );
 
     const user = await firstValueFrom(
-      this.http.get<TmsUser>('/api/auth/me')
+      this.http.get<TmsUser>(`${environment.apiUrl}/auth/me`)
     );
 
     this.currentUser.set(user);

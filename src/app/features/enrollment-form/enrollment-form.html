@@ -94,20 +94,20 @@
     }
 
 
-    <label for="courseId">Course ID</label>
+    <label for="courseCode">Course Code</label>
 
     <input
-      id="courseId"
-      formControlName="courseId"
+      id="courseCode"
+      formControlName="courseCode"
       placeholder="e.g. 1"
     />
 
     @if (
-      form.controls.courseId.touched &&
-      form.controls.courseId.invalid
+      form.controls.courseCode.touched &&
+      form.controls.courseCode.invalid
     ) {
       <span class="error">
-        Course ID is required
+        Course Code is required
       </span>
     }
 
@@ -171,7 +171,7 @@
 
     <p>Form valid: {{ form.valid }}</p>
     <p>Student valid: {{ form.controls.studentId.valid }}</p>
-    <p>Course valid: {{ form.controls.courseId.valid }}</p>
+    <p>Course valid: {{ form.controls.courseCode.valid }}</p>
     <p>Term valid: {{ form.controls.term.valid }}</p>
     <p>Backups valid: {{ backups.valid }}</p>
 

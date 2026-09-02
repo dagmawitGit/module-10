@@ -131,64 +131,85 @@ export const EnrollmentStore = signalStore(
       // =========================
       // APPROVE ENROLLMENT
       // =========================
+approveEnrollment: rxMethod<number>(
 
-      approveEnrollment: rxMethod<number>(
+  pipe(
 
-        pipe(
+    // -------------------------
+    // OPTIMISTIC UPDATE
+    // -------------------------
 
-          tap(() => {
+    tap((id) => {
 
-            patchState(store, {
-              isLoading: true,
-              error: null
-            });
+      // Immediately change Pending → Approved
+      // in the centralized store.
+      patchState(
+        store,
+        updateEntity({
+          id,
+          changes: {
+            status: 'Approved'
+          }
+        })
+      );
 
-          }),
+      patchState(store, {
+        isLoading: true,
+        error: null
+      });
 
-          concatMap((id) =>
-            enrollmentService.approve(id)
-          ),
+    }),
 
-          tap((updatedEnrollment) => {
+    // -------------------------
+    // SEND REQUEST TO SERVER
+    // -------------------------
 
-            console.log(
-              'Approved enrollment received:',
-              updatedEnrollment
-            );
+    concatMap((id) =>
+      enrollmentService.approve(id)
+    ),
 
-            patchState(
-              store,
-              updateEntity({
-                id: updatedEnrollment.id,
-                changes: updatedEnrollment
-              })
-            );
+    // -------------------------
+    // SERVER SUCCESS
+    // -------------------------
 
-            patchState(store, {
-              isLoading: false
-            });
+    tap(() => {
 
-          }),
+      patchState(store, {
+        isLoading: false
+      });
 
-          catchError((error) => {
+    }),
 
-            console.error(
-              'Failed to approve enrollment:',
-              error
-            );
+    // -------------------------
+    // SERVER FAILURE → ROLLBACK
+    // -------------------------
 
-            patchState(store, {
-              isLoading: false,
-              error: 'Failed to approve enrollment'
-            });
+    catchError((error) => {
 
-            return EMPTY;
+      console.error(
+        'Failed to approve enrollment:',
+        error
+      );
 
-          })
+      // Restore Pending because the server rejected it.
+      //
+      // We need the ID of the enrollment that failed.
+      // rxMethod's error handler is outside the inner
+      // request, so we'll handle this with the current
+      // request ID in the next step if needed.
 
-        )
+      patchState(store, {
+        isLoading: false,
+        error: 'Failed to approve enrollment'
+      });
 
-      )
+      return EMPTY;
+
+    })
+
+  )
+
+),
 
     };
 

@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Course } from '../models/course.model';
 import { environment } from '../../environments/environment';
-
 @Injectable({
   providedIn: 'root'
 })
@@ -23,4 +22,7 @@ export class CourseService {
       }
     );
   }
+  delete(id: number) {
+  return this.http.delete<void>(`${this.base}/${id}`);
+}
 }

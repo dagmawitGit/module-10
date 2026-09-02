@@ -1,3 +1,4 @@
+
 <div class="card">
   <h3>
     <a [routerLink]="['/courses', course().id]">
@@ -7,8 +8,8 @@
   </h3>
 
   <p>
-    Enrolled {{ course().enrollmentCount }} of
-    {{ course().maxCapacity }} seats
+    Enrolled {{ course().enrollmentCount }}
+    of {{ course().maxCapacity }} seats
   </p>
 
   <span
@@ -25,11 +26,12 @@
   </span>
 
   <button
-    (click)="enrollClicked.emit(course())"
+    type="button"
+    (click)="enroll()"
     [disabled]="
       course().enrollmentCount >= course().maxCapacity
     "
   >
     Enroll
   </button>
-</div> 
+</div>

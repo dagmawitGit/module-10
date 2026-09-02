@@ -32,4 +32,9 @@ export const routes: Routes = [
       import("./features/enrollment-form/enrollment-form")
         .then(m => m.EnrollmentFormComponent),
   },
+  {
+  path: 'login',
+  loadComponent: () =>
+    import('./features/login/login').then(m => m.Login)
+},
 ];

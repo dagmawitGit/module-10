@@ -1,3 +1,4 @@
+
 import { Component, inject, signal, OnInit } from '@angular/core';
 import {
   FormBuilder,
@@ -14,7 +15,6 @@ import { EnrollmentStore } from '../../store/enrollment.store';
   selector: 'app-enrollment-form',
   standalone: true,
   imports: [ReactiveFormsModule],
-  
   templateUrl: './enrollment-form.html',
 })
 export class EnrollmentFormComponent implements OnInit {
@@ -24,11 +24,8 @@ export class EnrollmentFormComponent implements OnInit {
   // -------------------------
 
   private fb = inject(FormBuilder);
-
   private store = inject(EnrollmentStore);
-
   private route = inject(ActivatedRoute);
-
   private enrollmentService = inject(EnrollmentService);
 
 
@@ -37,7 +34,6 @@ export class EnrollmentFormComponent implements OnInit {
   // -------------------------
 
   enrollments = this.store.entities;
-
   pendingCount = this.store.pendingCount;
 
 
@@ -46,7 +42,6 @@ export class EnrollmentFormComponent implements OnInit {
   // -------------------------
 
   submitted = signal(false);
-
   errorMessage = signal('');
 
 
@@ -58,12 +53,10 @@ export class EnrollmentFormComponent implements OnInit {
 
     studentId: [
       '',
-      [
-        Validators.required,
-      ],
+      Validators.required
     ],
 
-    courseId: [
+    courseCode: [
       '',
       Validators.required
     ],
@@ -88,21 +81,16 @@ export class EnrollmentFormComponent implements OnInit {
 
   ngOnInit() {
 
-    // Get the courseId from the URL
     this.route.queryParams.subscribe(params => {
 
-      const courseId = params['courseId'];
+      const courseCode = params['courseCode'];
 
-      if (courseId) {
-
-        // Put the course ID into the form
-        this.form.controls.courseId.setValue(courseId);
-
+      if (courseCode) {
+        this.form.controls.courseCode.setValue(courseCode);
       }
 
     });
 
-    // Load ALL enrollments
     this.store.loadEnrollments();
   }
 
@@ -119,12 +107,10 @@ export class EnrollmentFormComponent implements OnInit {
   addBackup() {
 
     this.backups.push(
-
       this.fb.control('', {
         nonNullable: true,
         validators: Validators.required,
-      }),
-
+      })
     );
 
   }
@@ -143,98 +129,111 @@ export class EnrollmentFormComponent implements OnInit {
 
   submit() {
 
-    if (this.form.valid) {
+    if (!this.form.valid) {
+      this.form.markAllAsTouched();
+      return;
+    }
 
-      const formData = this.form.getRawValue();
+    const formData = this.form.getRawValue();
 
-      const courseId = Number(formData.courseId);
+    const payload = {
+      studentId: Number(formData.studentId),
+      courseCode: formData.courseCode,
+    };
 
-      const payload = {
-        studentId: Number(formData.studentId),
-      };
+    console.log('Sending enrollment:', payload);
+
+    this.errorMessage.set('');
+    this.submitted.set(false);
+
+    this.enrollmentService
+      .createEnrollment(payload)
+      .subscribe({
+
+        // SUCCESS
+        next: (response) => {
+
+          console.log(
+            'Enrollment successful:',
+            response
+          );
+
+          this.submitted.set(true);
+
+          this.store.loadEnrollments();
+        },
 
 
-      console.log('Sending enrollment:', {
-        courseId,
-        payload,
-      });
+        // ERROR
+        error: (error) => {
 
+          console.error(
+            'Enrollment failed:',
+            error
+          );
 
-      // Clear previous error
-      this.errorMessage.set('');
+          const detail = error.error?.detail;
 
+          if (error.status === 409) {
 
-      // Send enrollment to backend
-      this.enrollmentService
-        .createEnrollment(courseId, payload)
-        .subscribe({
+            if (detail?.includes('already enrolled')) {
 
-          // SUCCESS
-          next: (response) => {
+              this.errorMessage.set(
+                'Enrollment failed: You are already enrolled in this course.'
+              );
 
-            console.log(
-              'Enrollment successful:',
-              response
+            } else if (
+              detail?.includes('reached its maximum capacity') ||
+              detail?.includes('course_full')
+            ) {
+
+              this.errorMessage.set(
+                'Enrollment failed: This course is full.'
+              );
+
+            } else {
+
+              this.errorMessage.set(
+                detail || 'Enrollment request was rejected.'
+              );
+            }
+
+          } else if (error.status === 404) {
+
+            this.errorMessage.set(
+              'Enrollment failed: Course or student was not found.'
             );
 
-            this.submitted.set(true);
+          } else if (error.status === 400) {
 
-            // Reload ALL enrollments
-            this.store.loadEnrollments();
+            this.errorMessage.set(
+              detail || 'Please check the enrollment information.'
+            );
 
-          },
+          } else {
 
-error: (error) => {
-  console.error('Enrollment failed:', error);
+            this.errorMessage.set(
+              'Enrollment failed. Please try again.'
+            );
+          }
+        }
 
-  if (error.status === 409) {
-
-    const detail = error.error?.detail;
-
-    if (detail?.includes('already enrolled')) {
-      this.errorMessage.set(
-        'Enrollment failed: You are already enrolled in this course.'
-      );
-
-    } else if (detail?.includes('reached its maximum capacity')) {
-      this.errorMessage.set(
-        'Enrollment failed: This course is full.'
-      );
-
-    } else {
-      this.errorMessage.set(
-        detail || 'Enrollment request was rejected.'
-      );
-    }
-
-  } else if (error.status === 404) {
-
-    this.errorMessage.set(
-      'Enrollment failed: Course or student was not found.'
-    );
-
-  } else {
-
-    this.errorMessage.set(
-      'Enrollment failed. Please try again.'
-    );
+      });
   }
-},
 
-        });
 
-    } else {
+  // -------------------------
+  // APPROVE ENROLLMENT
+  // -------------------------
 
-      // Show validation errors
-      this.form.markAllAsTouched();
-
-    }
-
-  }
   approveEnrollment(id: number) {
-  console.log('Approving enrollment:', id);
 
-  this.store.approveEnrollment(id);
-}
+    console.log(
+      'Approving enrollment:',
+      id
+    );
+
+    this.store.approveEnrollment(id);
+  }
 
 }

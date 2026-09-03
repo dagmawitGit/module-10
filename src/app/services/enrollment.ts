@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 
 import { Enrollment } from '../models/enrollment.model';
 import { environment } from '../../environments/environment';
-
+import { SignalrService } from '../services/signalr';
 @Injectable({
   providedIn: 'root'
 })

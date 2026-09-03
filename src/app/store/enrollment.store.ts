@@ -21,6 +21,8 @@ import {
   pipe,
   tap
 } from 'rxjs';
+import { SignalrService } from '../services/signalr';
+
 
 import { Enrollment } from '../models/enrollment.model';
 
@@ -66,12 +68,45 @@ export const EnrollmentStore = signalStore(
   withMethods((store) => {
 
     const enrollmentService = inject(EnrollmentService);
+    const signalrService = inject(SignalrService);
+
 
     return {
 
       // =========================
       // LOAD ALL ENROLLMENTS
       // =========================
+ startEnrollmentUpdates() {
+
+  signalrService.onEnrollmentUpdate(
+    (enrollmentId, status) => {
+
+      console.log(
+        '🔔 SignalR enrollment update:',
+        enrollmentId,
+        status
+      );
+
+      enrollmentService.getAll().subscribe({
+        next: (enrollments) => {
+          patchState(
+            store,
+            setAllEntities(enrollments)
+          );
+        },
+        error: (error) => {
+          console.error(
+            'Failed to refresh enrollments:',
+            error
+          );
+        }
+      });
+
+    }
+  );
+
+  signalrService.startConnection();
+},
 
       loadEnrollments: rxMethod<void>(
 

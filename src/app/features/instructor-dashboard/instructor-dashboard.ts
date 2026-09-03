@@ -15,5 +15,6 @@ export class InstructorDashboard implements OnInit {
 
   ngOnInit() {
     this.store.loadEnrollments();
+    this.store.startEnrollmentUpdates();
   }
 }

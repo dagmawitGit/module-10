@@ -12,6 +12,7 @@ using TmsApi.Middleware;
 using MediatR;
 using FluentValidation;
 using TmsApi.Api.Hubs;
+using TmsApi.Application.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -55,6 +56,7 @@ Console.WriteLine(
     builder.Configuration.GetConnectionString("TmsDatabase"));
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
+builder.Services.AddScoped<ITmsHubNotifier, TmsHubNotifier>();
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(
